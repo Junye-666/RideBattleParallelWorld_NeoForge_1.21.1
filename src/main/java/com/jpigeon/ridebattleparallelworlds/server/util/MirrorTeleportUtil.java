@@ -1,10 +1,11 @@
-package com.jpigeon.ridebattleparallelworlds.common.registry.worldgen.dimension.mirror;
+package com.jpigeon.ridebattleparallelworlds.server.util;
 
 import com.jpigeon.ridebattleparallelworlds.Config;
 import com.jpigeon.ridebattleparallelworlds.RideBattleParallelWorlds;
 import com.jpigeon.ridebattleparallelworlds.common.data.attachment.PWAttachments;
 import com.jpigeon.ridebattleparallelworlds.common.network.packet.MirrorGrassColorSyncPacket;
 import com.jpigeon.ridebattleparallelworlds.common.registry.ModEffects;
+import com.jpigeon.ridebattleparallelworlds.common.registry.worldgen.dimension.mirror.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -18,6 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -85,17 +87,82 @@ public final class MirrorTeleportUtil {
     }
 
     /**
+     * 查找与玩家碰撞箱实际重叠的最近已映射列。
+     * <p>
+     * 边界按玩家中心点硬切会让玩家在身体仍与已映射地面重叠时被弹回。
+     */
+    public static BlockPos findMappedColumnOverlappingPlayer(
+            ServerLevel main,
+            ServerPlayer player
+    ) {
+        AABB bounds = player.getBoundingBox();
+        double epsilon = 1.0E-7D;
+
+        int minX = (int) Math.floor(bounds.minX + epsilon);
+        int maxX = (int) Math.floor(bounds.maxX - epsilon);
+        int minZ = (int) Math.floor(bounds.minZ + epsilon);
+        int maxZ = (int) Math.floor(bounds.maxZ - epsilon);
+
+        BlockPos closestMappedColumn = null;
+        double closestDistanceSqr = Double.MAX_VALUE;
+
+        for (int x = minX; x <= maxX; x++) {
+            for (int z = minZ; z <= maxZ; z++) {
+                if (!isMirrorColumnMapped(main, x, z)) {
+                    continue;
+                }
+
+                double dx = x + 0.5D - player.getX();
+                double dz = z + 0.5D - player.getZ();
+                double distanceSqr = dx * dx + dz * dz;
+
+                if (distanceSqr < closestDistanceSqr) {
+                    closestDistanceSqr = distanceSqr;
+                    closestMappedColumn = new BlockPos(
+                            x,
+                            player.blockPosition().getY(),
+                            z
+                    );
+                }
+            }
+        }
+
+        return closestMappedColumn;
+    }
+
+    /**
      * 记录玩家最后一次处于有效映射列的位置。
      * <p>
      * 只记录 X/Z，不记录 Y。
      */
     public static void rememberMappedPosition(ServerPlayer player) {
-        BlockPos pos = player.blockPosition();
+        rememberMappedPosition(player, player.blockPosition());
+    }
+
+    public static void rememberMappedPosition(
+            ServerPlayer player,
+            BlockPos mappedColumn
+    ) {
 
         String tag = TAG_LAST_MAPPED_POSITION
-                + pos.getX() + ":" + pos.getZ();
+                + mappedColumn.getX() + ":" + mappedColumn.getZ();
 
-        if (player.getTags().contains(tag)) {
+        boolean hasExpectedTag = false;
+        boolean hasOtherMappedTag = false;
+
+        for (String existingTag : player.getTags()) {
+            if (!existingTag.startsWith(TAG_LAST_MAPPED_POSITION)) {
+                continue;
+            }
+
+            if (existingTag.equals(tag)) {
+                hasExpectedTag = true;
+            } else {
+                hasOtherMappedTag = true;
+            }
+        }
+
+        if (hasExpectedTag && !hasOtherMappedTag) {
             return;
         }
 
@@ -575,7 +642,11 @@ public final class MirrorTeleportUtil {
     }
 
     // 进入镜世界
-    public static void enterMirror(ServerPlayer player, BlockPos entrance) {
+    public static void enterMirror(
+            ServerPlayer player,
+            BlockPos entrance,
+            Direction entranceFace
+    ) {
         ServerLevel main = player.server.overworld();
 
         ServerLevel mirror =
@@ -695,9 +766,17 @@ public final class MirrorTeleportUtil {
                 main,
                 mirror,
                 entrance,
+                entranceFace,
                 yBottom,
                 upperLimit,
                 plan
+        );
+
+        // 入口检查和区域预留通过后播放；已映射区域也有相同反馈。
+        MirrorPortalParticles.emitTowardMirror(
+                main,
+                entrance,
+                entranceFace
         );
 
         // 无需同步：直接进入
@@ -729,15 +808,6 @@ public final class MirrorTeleportUtil {
             );
         }
 
-        String message =
-                plan.dirtyColumns() > 0 || plan.newColumns() == 0
-                        ? "镜世界正在更新变化区域……"
-                        : "镜世界正在首次映射……";
-
-        player.displayClientMessage(
-                Component.literal(message),
-                true
-        );
     }
 
     /**
@@ -982,6 +1052,13 @@ public final class MirrorTeleportUtil {
             return;
         }
 
+        // 在镜世界的反光表面再播放一簇，确保快速进入时进入者也能看到效果。
+        MirrorPortalParticles.emitAwayFromMirror(
+                job.mirror,
+                MirrorReflectionTransform.mirrorBlockPos(job.entrance),
+                MirrorReflectionTransform.mirrorDirection(job.entranceFace)
+        );
+
         // 将生成预留转换成正式活跃区域引用。
         MirrorActiveRegionManager.activatePlayerRegion(
                 player,
@@ -1003,19 +1080,19 @@ public final class MirrorTeleportUtil {
         player.addTag(TAG_YBOTTOM + job.yBottom);
 
         // 初始化最后有效映射位置。
-        BlockPos mappedPosition = player.blockPosition();
-
-        if (isMirrorColumnMapped(
+        BlockPos currentPosition = player.blockPosition();
+        BlockPos mappedPosition = findMappedColumnOverlappingPlayer(
                 job.main,
-                mappedPosition.getX(),
-                mappedPosition.getZ()
-        )) {
-            rememberMappedPosition(player);
+                player
+        );
+
+        if (mappedPosition != null) {
+            rememberMappedPosition(player, mappedPosition);
         } else if (Config.debug()) {
             RideBattleParallelWorlds.LOGGER.warn(
                     "Mirror boundary initialization failed: player={}, position={}, sourceColumnMapped=false",
                     player.getName().getString(),
-                    mappedPosition
+                    currentPosition
             );
         }
 
@@ -1051,6 +1128,14 @@ public final class MirrorTeleportUtil {
 
     // 退出镜世界
     public static void exitMirror(ServerPlayer player) {
+        exitMirror(player, null, null);
+    }
+
+    public static void exitMirror(
+            ServerPlayer player,
+            BlockPos mirrorSurfacePos,
+            Direction mirrorSurfaceFace
+    ) {
         // 防止外部调用退出时遗留未完成任务或生成预留。
         cancelGeneration(player);
 
@@ -1060,6 +1145,14 @@ public final class MirrorTeleportUtil {
         if (yBottom == Integer.MIN_VALUE) {
             teleportToSpawn(player, main);
             return;
+        }
+
+        if (mirrorSurfacePos != null && mirrorSurfaceFace != null) {
+            MirrorPortalParticles.emitTowardMirror(
+                    player.serverLevel(),
+                    mirrorSurfacePos,
+                    mirrorSurfaceFace
+            );
         }
 
         Vec3 mainPosition =
@@ -1075,6 +1168,16 @@ public final class MirrorTeleportUtil {
                 mirrorYRot(player),
                 player.getXRot()
         );
+
+        if (player.serverLevel() == main
+                && mirrorSurfacePos != null
+                && mirrorSurfaceFace != null) {
+            MirrorPortalParticles.emitAwayFromMirror(
+                    main,
+                    MirrorReflectionTransform.mirrorBlockPos(mirrorSurfacePos),
+                    MirrorReflectionTransform.mirrorDirection(mirrorSurfaceFace)
+            );
+        }
 
         cleanupAfterExit(
                 player,
@@ -1140,6 +1243,7 @@ public final class MirrorTeleportUtil {
         private final ServerLevel mirror;
 
         private final BlockPos entrance;
+        private final Direction entranceFace;
 
         private final int yBottom;
         private final int upperLimit;
@@ -1172,6 +1276,7 @@ public final class MirrorTeleportUtil {
                 ServerLevel main,
                 ServerLevel mirror,
                 BlockPos entrance,
+                Direction entranceFace,
                 int yBottom,
                 int upperLimit,
                 MirrorGenerationPlan plan
@@ -1182,6 +1287,7 @@ public final class MirrorTeleportUtil {
             this.mirror = mirror;
 
             this.entrance = entrance.immutable();
+            this.entranceFace = entranceFace;
 
             this.yBottom = yBottom;
             this.upperLimit = upperLimit;

@@ -6,9 +6,10 @@ import com.jpigeon.ridebattleparallelworlds.RideBattleParallelWorlds;
 import com.jpigeon.ridebattleparallelworlds.common.registry.ModEffects;
 import com.jpigeon.ridebattleparallelworlds.common.registry.worldgen.dimension.mirror.MirrorActiveRegionManager;
 import com.jpigeon.ridebattleparallelworlds.common.registry.worldgen.dimension.mirror.MirrorConstants;
-import com.jpigeon.ridebattleparallelworlds.common.registry.worldgen.dimension.mirror.MirrorTeleportUtil;
+import com.jpigeon.ridebattleparallelworlds.server.util.MirrorTeleportUtil;
 import com.jpigeon.ridebattleparallelworlds.server.util.ModTags;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -34,6 +35,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  */
 @EventBusSubscriber(modid = RideBattleParallelWorlds.MODID)
 public final class MirrorWorldHandler {
+
+
 
     private MirrorWorldHandler() {
     }
@@ -126,17 +129,16 @@ public final class MirrorWorldHandler {
             player.hurtMarked = true;
         }
 
-        // 映射覆盖区域判定
+        // 映射覆盖区域判定：按玩家碰撞箱与已映射列的重叠范围判断。
         BlockPos currentPos = player.blockPosition();
+        BlockPos mappedColumn =
+                MirrorTeleportUtil.findMappedColumnOverlappingPlayer(
+                        main,
+                        player
+                );
 
-        boolean mapped = MirrorTeleportUtil.isMirrorColumnMapped(
-                main,
-                currentPos.getX(),
-                currentPos.getZ()
-        );
-
-        if (mapped) {
-            MirrorTeleportUtil.rememberMappedPosition(player);
+        if (mappedColumn != null) {
+            MirrorTeleportUtil.rememberMappedPosition(player, mappedColumn);
             return;
         }
 
@@ -196,10 +198,9 @@ public final class MirrorWorldHandler {
 
         if (MirrorConstants.isMirror(player.level())) {
             /*
-             * 登出时释放运行时引用，但保留玩家持久化区域 Tag。
-             *
-             * 玩家重新登录且仍在镜世界时，
-             * onLogin 会恢复这些引用。
+              登出时释放运行时引用，但保留玩家持久化区域 Tag。
+              玩家重新登录且仍在镜世界时，
+              onLogin 会恢复这些引用。
              */
             MirrorActiveRegionManager.releaseForLogout(player);
 
@@ -261,15 +262,14 @@ public final class MirrorWorldHandler {
 
         ServerLevel main = player.server.overworld();
         BlockPos currentPos = player.blockPosition();
+        BlockPos mappedColumn =
+                MirrorTeleportUtil.findMappedColumnOverlappingPlayer(
+                        main,
+                        player
+                );
 
-        boolean mapped = MirrorTeleportUtil.isMirrorColumnMapped(
-                main,
-                currentPos.getX(),
-                currentPos.getZ()
-        );
-
-        if (mapped) {
-            MirrorTeleportUtil.rememberMappedPosition(player);
+        if (mappedColumn != null) {
+            MirrorTeleportUtil.rememberMappedPosition(player, mappedColumn);
             return;
         }
 
@@ -354,23 +354,36 @@ public final class MirrorWorldHandler {
         MirrorTeleportUtil.exitMirror(player);
     }
 
+    private static final double MAX_REFLECTIVE_SURFACE_DISTANCE = 3.0D;
+
     // 反光入口交互
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        // 只在服务端处理。
-        if (event.getLevel().isClientSide()) {
-            return;
-        }
-
-        if (!(event.getEntity() instanceof ServerPlayer player)) {
-            return;
-        }
-
         BlockPos pos = event.getPos();
 
         if (!event.getLevel()
                 .getBlockState(pos)
                 .is(ModTags.Blocks.REFLECTIVE_BLOCKS)) {
+            return;
+        }
+
+        // 以玩家视线到实际命中表面的距离判定，超出 3 格直接取消交互。
+        double maxDistanceSqr = MAX_REFLECTIVE_SURFACE_DISTANCE
+                * MAX_REFLECTIVE_SURFACE_DISTANCE;
+        if (event.getEntity()
+                .getEyePosition()
+                .distanceToSqr(event.getHitVec().getLocation()) > maxDistanceSqr) {
+            event.setCancellationResult(InteractionResult.FAIL);
+            event.setCanceled(true);
+            return;
+        }
+
+        // 距离限制在客户端和服务端都执行；传送逻辑只在服务端处理。
+        if (event.getLevel().isClientSide()) {
+            return;
+        }
+
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
 
@@ -385,14 +398,24 @@ public final class MirrorWorldHandler {
         }
 
         if (MirrorConstants.isMirror(player.level())) {
-            MirrorTeleportUtil.exitMirror(player);
+            Direction exitFace = event.getFace();
+            if (exitFace != null && exitFace.getAxis() == Direction.Axis.Y) {
+                exitFace = player.getDirection().getOpposite();
+            }
+
+            MirrorTeleportUtil.exitMirror(player, pos, exitFace);
 
             event.setCancellationResult(InteractionResult.CONSUME);
             event.setCanceled(true);
             return;
         }
 
-        MirrorTeleportUtil.enterMirror(player, pos);
+        Direction entranceFace = event.getFace();
+        if (entranceFace != null && entranceFace.getAxis() == Direction.Axis.Y) {
+            entranceFace = player.getDirection().getOpposite();
+        }
+
+        MirrorTeleportUtil.enterMirror(player, pos, entranceFace);
 
         event.setCancellationResult(InteractionResult.CONSUME);
         event.setCanceled(true);
