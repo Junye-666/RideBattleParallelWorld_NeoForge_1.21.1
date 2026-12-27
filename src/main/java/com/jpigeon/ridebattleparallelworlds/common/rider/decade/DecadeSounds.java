@@ -27,6 +27,8 @@ public class DecadeSounds {
         put(DecadeConfig.DECADE_AGITO_FLAME, ModSounds.FR_AGITO_FLAME.get(), 70);
         put(DecadeConfig.DECADE_AGITO_STORM, ModSounds.FR_AGITO_STORM.get(), 70);
         put(DecadeConfig.DECADE_AGITO_BURNING, ModSounds.FR_AGITO_BURNING.get(), 70);
+
+        // TODO: RYUKI
     }
 
     private static void put(FormConfig form, SoundEvent sound, int length) {

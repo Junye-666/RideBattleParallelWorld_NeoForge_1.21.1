@@ -11,6 +11,7 @@ import com.jpigeon.ridebattleparallelworlds.common.rider.decade.armor.DecaDriver
 import com.jpigeon.ridebattleparallelworlds.common.rider.kuuga.armor.ArcleItem;
 import com.jpigeon.ridebattleparallelworlds.common.rider.kuuga.item.*;
 import com.jpigeon.ridebattleparallelworlds.common.rider.ryuki.MirrorConfig;
+import com.jpigeon.ridebattleparallelworlds.common.rider.ryuki.armor.DragClawItem;
 import com.jpigeon.ridebattleparallelworlds.common.rider.ryuki.armor.VBuckleItem;
 import com.jpigeon.ridebattleparallelworlds.common.rider.ryuki.item.MirrorDeckItem;
 import com.jpigeon.ridebattleparallelworlds.common.rider.ryuki.item.VentCardItem;
@@ -195,6 +196,9 @@ public class ModItems {
         public static final DeferredItem<Item> MIRROR_FRAGMENT = ITEMS.register("mirror_fragment", ()
                 -> new Item(new Item.Properties()));
 
+        public static final DeferredItem<Item> SMALL_MIRROR = ITEMS.register("small_mirror", ()
+                -> new Item(new Item.Properties().stacksTo(1)));
+
         public static final DeferredItem<Item> BLANK_DECK = ITEMS.register("mirror_blank_deck", ()
                 -> new MirrorDeckItem(() -> MirrorConfig.MIRROR_BLANK, new Item.Properties()));
 
@@ -226,6 +230,11 @@ public class ModItems {
                 () -> new SwordItem(Tiers.DIAMOND,
                         new Item.Properties().durability(0).attributes(SwordItem.createAttributes(Tiers.DIAMOND, 3, -2))));
 
+        public static final DeferredItem<ShieldItem> RYUKI_DRAG_SHIELD = ITEMS.register("ryuki_drag_shield",
+                () -> new ShieldItem(new Item.Properties().durability(345)));
+
+        public static final DeferredItem<DragClawItem> RYUKI_DRAG_CLAW = ITEMS.register("ryuki_drag_claw",
+                () -> new DragClawItem(new Item.Properties().durability(0)));
 
         public static void init() {
         }
@@ -287,6 +296,8 @@ public class ModItems {
         public static final DeferredItem<Item> FORM_RIDE_AGITO_BURNING = formRide("agito_burning");
         public static final DeferredItem<Item> FORM_RIDE_AGITO_SHINING = formRide("agito_shining");
         // 龙骑
+        public static final DeferredItem<Item> KAMEN_RIDE_RYUKI = kamenRide("ryuki");
+
         // Faiz
         public static final DeferredItem<Item> KAMEN_RIDE_FAIZ = kamenRide("faiz");
 

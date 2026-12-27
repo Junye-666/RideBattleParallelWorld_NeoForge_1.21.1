@@ -1,5 +1,6 @@
 {
   "item.ridebattleparallelworlds.rider_ingot": "骑士金属",
+
   "item.ridebattleparallelworlds.kuuga_mighty_element": "全能灵石",
   "item.ridebattleparallelworlds.kuuga_dragon_element": "青龙灵石",
   "item.ridebattleparallelworlds.kuuga_pegasus_element": "天马灵石",
@@ -9,33 +10,14 @@
   "item.ridebattleparallelworlds.kuuga_rising_pegasus_element": "升华天马灵石",
   "item.ridebattleparallelworlds.kuuga_rising_titan_element": "升华泰坦灵石",
   "item.ridebattleparallelworlds.kuuga_amazing_mighty_element": "惊异全能灵石",
+
   "item.ridebattleparallelworlds.kuuga_ultimate_element": "究极灵石",
-
-  "item.ridebattleparallelworlds.agito_ground_element": "大地元素",
-  "item.ridebattleparallelworlds.agito_flame_element": "火焰元素",
-  "item.ridebattleparallelworlds.agito_storm_element": "风暴元素",
-  "item.ridebattleparallelworlds.agito_burning_element": "燃烧元素",
-
-  "item.ridebattleparallelworlds.mirror_blank_deck": "空白卡盒",
-  "item.ridebattleparallelworlds.mirror_ryuki_deck": "龙骑卡盒",
-  "item.ridebattleparallelworlds.mirror_v-buckle": "V带扣",
-  "card.ridebattleparallelworlds.advent": "契约 降临",
-  "card.ridebattleparallelworlds.sword_vent": "刀剑 降临",
-  "card.ridebattleparallelworlds.strike_vent": "重击 降临",
-  "card.ridebattleparallelworlds.guard_vent": "防御 降临",
-  "card.ridebattleparallelworlds.final_vent": "最终 降临",
-
-  "item.ridebattleparallelworlds.decade_worlds_fragment": "世界碎片",
-  "item.ridebattleparallelworlds.decade_blank_card": "空白驾驭卡",
-  "item.ridebattleparallelworlds.decade_kamen_ride_decade_card": "假面驾驭: Decade",
-  "item.ridebattleparallelworlds.decade_kamen_ride_kuuga_card": "假面驾驭: 空我",
-  "item.ridebattleparallelworlds.decade_form_ride_kuuga_dragon_card": "形态驾驭: 空我 青龙",
-  "item.ridebattleparallelworlds.decade_form_ride_kuuga_pegasus_card": "形态驾驭: 空我 天马",
-  "item.ridebattleparallelworlds.decade_form_ride_kuuga_titan_card": "形态驾驭: 空我 泰坦",
-  "item.ridebattleparallelworlds.decade_kamen_ride_agito_card": "假面驾驭: 亚极陀",
-  "item.ridebattleparallelworlds.decade_form_ride_agito_flame_card": "形态驾驭: 亚极陀 火焰",
-  "item.ridebattleparallelworlds.decade_form_ride_agito_storm_card": "形态驾驭: 亚极陀 风暴",
-  "item.ridebattleparallelworlds.decade_form_ride_agito_burning_card": "形态驾驭: 亚极陀 燃烧",
+  "item.ridebattleparallelworlds.kuuga_dragon_rod": "青龙棍",
+  "item.ridebattleparallelworlds.kuuga_pegasus_bowgun": "天马弩",
+  "item.ridebattleparallelworlds.kuuga_titan_sword": "泰坦剑",
+  "item.ridebattleparallelworlds.kuuga_rising_dragon_rod": "升华·青龙棍",
+  "item.ridebattleparallelworlds.kuuga_rising_pegasus_bowgun": "升华·天马弩",
+  "item.ridebattleparallelworlds.kuuga_rising_titan_sword": "升华·泰坦剑",
 
   "item.ridebattleparallelworlds.kuuga_arcle": "亚古鲁",
   "armor.ridebattleparallelworlds.kuuga.growing": "空我 初升",
@@ -50,6 +32,16 @@
   "armor.ridebattleparallelworlds.kuuga.amazing_mighty": "空我 惊异全能",
   "armor.ridebattleparallelworlds.kuuga.ultimate": "空我 究极",
 
+  "item.ridebattleparallelworlds.agito_ground_element": "大地元素",
+  "item.ridebattleparallelworlds.agito_flame_element": "火焰元素",
+  "item.ridebattleparallelworlds.agito_storm_element": "风暴元素",
+  "item.ridebattleparallelworlds.agito_trinity_element": "三重元素",
+  "item.ridebattleparallelworlds.agito_burning_element": "燃烧元素",
+
+  "item.ridebattleparallelworlds.agito_flame_saber": "火焰军刀",
+  "item.ridebattleparallelworlds.agito_storm_halberd": "暴风战戟",
+  "item.ridebattleparallelworlds.agito_shining_calibur": "闪耀王剑",
+
   "item.ridebattleparallelworlds.agito_alter_ring": "变化圆环",
   "item.ridebattleparallelworlds.agito_ground_helmet": "亚极陀 大地",
   "item.ridebattleparallelworlds.agito_ground_chestplate": "亚极陀 大地",
@@ -59,24 +51,43 @@
   "armor.ridebattleparallelworlds.agito.burning_helmet": "亚极陀 燃烧",
   "armor.ridebattleparallelworlds.agito.shining_helmet": "亚极陀 闪耀",
 
+  "item.ridebattleparallelworlds.mirror_fragment": "镜碎片",
+  "item.ridebattleparallelworlds.small_mirror": "小镜子",
+  "item.ridebattleparallelworlds.mirror_blank_deck": "空白卡盒",
+  "item.ridebattleparallelworlds.mirror_ryuki_deck": "龙骑卡盒",
+  "card.ridebattleparallelworlds.advent": "契约 降临",
+  "card.ridebattleparallelworlds.sword_vent": "刀剑 降临",
+  "card.ridebattleparallelworlds.strike_vent": "重击 降临",
+  "card.ridebattleparallelworlds.guard_vent": "防御 降临",
+  "card.ridebattleparallelworlds.final_vent": "最终 降临",
+
+  "item.ridebattleparallelworlds.ryuki_drag_saber": "龙军刀",
+  "item.ridebattleparallelworlds.ryuki_drag_shield": "龙盾牌",
+  "item.ridebattleparallelworlds.ryuki_drag_claw": "龙利爪",
+
+  "item.ridebattleparallelworlds.mirror_v-buckle": "V带扣",
   "armor.ridebattleparallelworlds.mirror.ryuki": "龙骑",
 
   "armor.ridebattleparallelworlds.faiz.base": "Faiz",
+
+  "item.ridebattleparallelworlds.decade_worlds_fragment": "世界碎片",
+  "item.ridebattleparallelworlds.decade_blank_card": "空白驾驭卡",
+  "item.ridebattleparallelworlds.decade_kamen_ride_decade_card": "假面驾驭: Decade",
+  "item.ridebattleparallelworlds.decade_kamen_ride_kuuga_card": "假面驾驭: 空我",
+  "item.ridebattleparallelworlds.decade_form_ride_kuuga_dragon_card": "形态驾驭: 空我 青龙",
+  "item.ridebattleparallelworlds.decade_form_ride_kuuga_pegasus_card": "形态驾驭: 空我 天马",
+  "item.ridebattleparallelworlds.decade_form_ride_kuuga_titan_card": "形态驾驭: 空我 泰坦",
+  "item.ridebattleparallelworlds.decade_kamen_ride_agito_card": "假面驾驭: 亚极陀",
+  "item.ridebattleparallelworlds.decade_form_ride_agito_flame_card": "形态驾驭: 亚极陀 火焰",
+  "item.ridebattleparallelworlds.decade_form_ride_agito_storm_card": "形态驾驭: 亚极陀 风暴",
+  "item.ridebattleparallelworlds.decade_form_ride_agito_burning_card": "形态驾驭: 亚极陀 燃烧",
+  "item.ridebattleparallelworlds.decade_kamen_ride_ryuki_card": "假面驾驭 龙骑",
+  "item.ridebattleparallelworlds.decade_kamen_ride_faiz_card": "假面驾驭 Faiz",
 
   "item.ridebattleparallelworlds.decade_deca_driver": "Decade 驱动器",
   "armor.ridebattleparallelworlds.decade_base": "Decade",
 
   "armor.ridebattleparallelworlds.shocker.combatman": "修卡 战斗员",
-
-  "item.ridebattleparallelworlds.kuuga_dragon_rod": "青龙棍",
-  "item.ridebattleparallelworlds.kuuga_pegasus_bowgun": "天马弩",
-  "item.ridebattleparallelworlds.kuuga_titan_sword": "泰坦剑",
-  "item.ridebattleparallelworlds.kuuga_rising_dragon_rod": "升华·青龙棍",
-  "item.ridebattleparallelworlds.kuuga_rising_pegasus_bowgun": "升华·天马弩",
-  "item.ridebattleparallelworlds.kuuga_rising_titan_sword": "升华·泰坦剑",
-  "item.ridebattleparallelworlds.agito_flame_saber": "火焰军刀",
-  "item.ridebattleparallelworlds.agito_storm_halberd": "暴风战戟",
-  "item.ridebattleparallelworlds.agito_shining_calibur": "闪耀王剑",
 
   "form.ridebattleparallelworlds.growing_form": "初升形态",
   "form.ridebattleparallelworlds.mighty_form": "全能形态",
@@ -133,6 +144,7 @@
   "tooltip.alterRing.description": "为了人类，为了AgitΩ",
   "tooltip.v-buckle.description": "撒, 塔塔开!",
   "tooltip.decaDriver.description": "只是一个路过的假面骑士~",
+  "tooltip.mirrorDeck.hint": "变身时 X 以抽卡",
   "tooltip.mirrorDeck.tutorial": "Shift + 右键以调试卡组",
   "tooltip.ventCard.owner": "原主：",
 
@@ -140,7 +152,6 @@
 
   "message.ridebattleparallelworlds.deck_empty": "你没有牌了！",
   "message.riderGreet.login": "欢迎来到骑士战争平行世界的beta版本！",
-  "message.riderHint.login": "请用 /ridebattleparallelworlds \"骑士名\" unlockForm \"形态名\" 以解锁骑士形态",
-  "message.fromHint.login": "\"骑士名\" 必须小写，示例kuuga, \"形态名\" 按照\"官方名 + _form\"的格式: mighty_form",
+  "message.riderHint.login": "指令格式：/ridebattleparallelworlds unlockForm <骑士ID> <形态ID>",
   "message.ridebattleparallelworlds.mirror_too_deep": "镜子过低！请在Config中按需求调整最高限度！"
 }

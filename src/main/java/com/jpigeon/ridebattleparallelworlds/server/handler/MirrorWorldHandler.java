@@ -62,6 +62,18 @@ public final class MirrorWorldHandler {
         }
 
         event.setCanceled(true);
+
+        if (event.getEntity() instanceof ServerPlayer player) {
+            syncPlayerInventory(player);
+        }
+    }
+
+    private static void syncPlayerInventory(ServerPlayer player) {
+        // 需Full sync同步服务-客户端
+        player.inventoryMenu.broadcastFullState();
+        if (player.containerMenu != player.inventoryMenu) {
+            player.containerMenu.broadcastFullState();
+        }
     }
 
     @SubscribeEvent
@@ -143,8 +155,7 @@ public final class MirrorWorldHandler {
         }
 
         // 玩家进入未映射区域
-        Vec3 lastMapped =
-                MirrorTeleportUtil.getLastMappedPosition(player);
+        Vec3 lastMapped = MirrorTeleportUtil.getLastMappedPosition(player);
 
         if (lastMapped == null) {
             if (Config.debug()) {

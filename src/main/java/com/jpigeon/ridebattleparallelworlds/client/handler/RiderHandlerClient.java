@@ -27,12 +27,6 @@ public class RiderHandlerClient {
                         .withStyle(ChatFormatting.GREEN),
                 false
         );
-
-        player.displayClientMessage(
-                Component.translatable("message.fromHint.login")
-                        .withStyle(ChatFormatting.RED),
-                false
-        );
     }
 
     @SubscribeEvent

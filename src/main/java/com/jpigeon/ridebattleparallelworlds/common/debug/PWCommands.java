@@ -16,26 +16,37 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
+import java.util.List;
 import java.util.Map;
 
 public class PWCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("ridebattleparallelworlds")
                 .requires(source -> source.hasPermission(1))
-                .then(Commands.argument("riderId", ResourceLocationArgument.id())
-                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(
-                                RiderRegistry.getRegisteredRiders().stream()
-                                        .map(RiderConfig::getRiderId)
-                                        .toList(),
-                                builder))
-                        .then(Commands.literal("unlockForm")
+                .then(Commands.literal("unlockForm")
+                        .then(Commands.argument("riderId", ResourceLocationArgument.id())
+                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(
+                                        RiderRegistry.getRegisteredRiders().stream()
+                                                .map(RiderConfig::getRiderId)
+                                                .toList(),
+                                        builder))
                                 .then(Commands.argument("formId", ResourceLocationArgument.id())
+                                        .suggests((context, builder) -> {
+                                            ResourceLocation riderId =
+                                                    ResourceLocationArgument.getId(context, "riderId");
+                                            RiderConfig rider = RiderRegistry.getRider(riderId);
+                                            return SharedSuggestionProvider.suggestResource(
+                                                    rider != null
+                                                            ? rider.getForms().keySet()
+                                                            : List.of(),
+                                                    builder
+                                            );
+                                        })
                                         .executes(context -> unlockForm(
                                                 context.getSource(),
                                                 ResourceLocationArgument.getId(context, "riderId"),
                                                 ResourceLocationArgument.getId(context, "formId")
-                                        ))))
-                )
+                                        )))))
                 .then(Commands.literal("reloadData")
                         .executes(context -> reloadData(context.getSource()))
                 )

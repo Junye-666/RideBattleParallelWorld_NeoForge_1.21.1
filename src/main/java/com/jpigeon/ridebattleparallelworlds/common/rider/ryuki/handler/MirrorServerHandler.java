@@ -14,7 +14,6 @@ import com.jpigeon.ridebattleparallelworlds.common.rider.ryuki.MirrorConfig;
 import com.jpigeon.ridebattleparallelworlds.common.rider.ryuki.armor.VBuckleItem;
 import com.jpigeon.ridebattleparallelworlds.common.rider.ryuki.entity.RyukiHenshinEffect;
 import com.jpigeon.ridebattleparallelworlds.server.handler.MirrorDeckHandler;
-import com.jpigeon.ridebattleparallelworlds.server.util.PWSkillUtils;
 import com.jpigeon.rideevolutionlib.compat.geckoLib.GeoAnimationApi;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -42,7 +41,7 @@ public class MirrorServerHandler implements IRiderServerHandler {
     private static final java.util.Set<java.util.UUID> UNHENSHIN_IN_PROGRESS = ConcurrentHashMap.newKeySet();
 
     @Override
-    public void onHenshinPre(HenshinEvent.@NotNull Pre event) {
+    public void onHenshinPre(HenshinEvent.Pre event) {
         Player player = event.getPlayer();
         ResourceLocation formId = event.getFormId();
 
@@ -65,25 +64,17 @@ public class MirrorServerHandler implements IRiderServerHandler {
     }
 
     @Override
-    public void onHenshinPost(HenshinEvent.@NotNull Post event) {
-        Player player = event.getPlayer();
-
-        PWSkillUtils.addSaturation(player, 40);
-        PWSkillUtils.addRegeneration(player, 20);
-    }
-
-    @Override
     public void onSwitchPre(FormSwitchEvent.@NotNull Pre event) {
         // TODO：生存形态
     }
 
     @Override
-    public void onUnhenshinPre(UnhenshinEvent.@NotNull Pre event) {
+    public void onUnhenshinPre(UnhenshinEvent.Pre event) {
         UNHENSHIN_IN_PROGRESS.add(event.getPlayer().getUUID());
     }
 
     @Override
-    public void onUnhenshinPost(UnhenshinEvent.@NotNull Post event) {
+    public void onUnhenshinPost(UnhenshinEvent.Post event) {
         Player player = event.getPlayer();
         UNHENSHIN_IN_PROGRESS.remove(player.getUUID());   // ← 放在最前
 

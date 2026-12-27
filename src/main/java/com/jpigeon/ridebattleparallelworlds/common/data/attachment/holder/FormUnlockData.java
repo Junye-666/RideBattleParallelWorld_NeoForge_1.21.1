@@ -38,19 +38,11 @@ public class FormUnlockData {
     // ==================== 注册表同步 ====================
 
     /**
-     * 按当前 PWUnlockRegistry + RiderRegistry 初始化。
-     * 仅对尚未收录的骑士填入，已存在的骑士保持原样。
-     * <p>
-     * 由 PWData 在构造时调用一次。
+     * 按当前 PWUnlockRegistry + RiderRegistry 对齐数据。
+     * 已有形态保留玩家的解锁状态，新形态使用注册表默认状态。
      */
     public void initFromRegistry() {
-        for (ResourceLocation riderId : PWUnlockRegistry.getAllUnlockRiders()) {
-            if (containsRider(riderId)) continue;
-            RiderConfig config = RiderRegistry.getRider(riderId);
-            if (config == null) continue;
-            registerFromConfig(riderId, config,
-                    PWUnlockRegistry.getDefaultUnlocked(riderId));
-        }
+        refreshFromRegistry();
     }
 
     /**
@@ -58,26 +50,42 @@ public class FormUnlockData {
      * 只处理声明了 unlock 系统的骑士。
      */
     public void refreshFromRegistry() {
-        // 1. 快照当前已解锁集合
-        Map<ResourceLocation, Set<ResourceLocation>> snapshot = new HashMap<>();
+        // 快照完整状态，必须保留显式锁定的 false。
+        Map<ResourceLocation, Map<ResourceLocation, Boolean>> snapshot = new HashMap<>();
         for (var riderEntry : getAllUnlockData().entrySet()) {
-            Set<ResourceLocation> unlocked = new HashSet<>();
-            for (var formEntry : riderEntry.getValue().entrySet()) {
-                if (formEntry.getValue()) unlocked.add(formEntry.getKey());
-            }
-            snapshot.put(riderEntry.getKey(), unlocked);
+            snapshot.put(riderEntry.getKey(), new HashMap<>(riderEntry.getValue()));
         }
 
-        // 2. 全部置为锁定
-        clearAll();
+        // 重新构建可用形态集合，移除已从注册表删除的形态。
+        unlockTable.clear();
 
-        // 3. 从注册表重新写入，保留快照里的解锁状态
+        // 暂时未加载的其他模组骑士保留原始数据，避免跨模组解锁记录丢失。
+        for (var riderEntry : snapshot.entrySet()) {
+            if (PWUnlockRegistry.usesUnlock(riderEntry.getKey())
+                    && RiderRegistry.getRider(riderEntry.getKey()) != null) {
+                continue;
+            }
+            riderEntry.getValue().forEach((formId, unlocked) ->
+                    unlockTable.put(riderEntry.getKey(), formId, unlocked));
+        }
+
         for (ResourceLocation riderId : PWUnlockRegistry.getAllUnlockRiders()) {
             RiderConfig config = RiderRegistry.getRider(riderId);
             if (config == null) continue;
-            Set<ResourceLocation> keep = snapshot.getOrDefault(
-                    riderId, PWUnlockRegistry.getDefaultUnlocked(riderId));
-            registerFromConfig(riderId, config, keep);
+
+            Map<ResourceLocation, Boolean> previous =
+                    snapshot.getOrDefault(riderId, Map.of());
+            Set<ResourceLocation> defaultUnlocked =
+                    PWUnlockRegistry.getDefaultUnlocked(riderId);
+
+            for (ResourceLocation formId : config.getForms().keySet()) {
+                Boolean wasUnlocked = previous.get(formId);
+                unlockTable.put(
+                        riderId,
+                        formId,
+                        wasUnlocked != null ? wasUnlocked : defaultUnlocked.contains(formId)
+                );
+            }
         }
     }
 
@@ -85,11 +93,20 @@ public class FormUnlockData {
      * 用外部快照替换全部数据。用于玩家克隆（死亡重生）等场景。
      */
     public void replaceAll(Map<ResourceLocation, Map<ResourceLocation, Boolean>> all) {
-        clearAll();
+        unlockTable.clear();
+        if (all == null) return;
+
         for (var riderEntry : all.entrySet()) {
-            for (var formEntry : riderEntry.getValue().entrySet()) {
-                if (formEntry.getValue()) {
-                    unlockForm(riderEntry.getKey(), formEntry.getKey());
+            Map<ResourceLocation, Boolean> forms = riderEntry.getValue();
+            if (forms == null) continue;
+
+            for (var formEntry : forms.entrySet()) {
+                if (formEntry.getKey() != null && formEntry.getValue() != null) {
+                    unlockTable.put(
+                            riderEntry.getKey(),
+                            formEntry.getKey(),
+                            formEntry.getValue()
+                    );
                 }
             }
         }
@@ -261,6 +278,7 @@ public class FormUnlockData {
         if (!PWUnlockRegistry.usesUnlock(riderId)) return;
         RiderConfig config = RiderRegistry.getRider(riderId);
         if (config == null) return;
+        unlockTable.row(riderId).clear();
         registerFromConfig(riderId, config, PWUnlockRegistry.getDefaultUnlocked(riderId));
     }
 

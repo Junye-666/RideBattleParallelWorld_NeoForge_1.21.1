@@ -135,13 +135,13 @@ public class PWData {
         ResourceLocation next = cardData.peekNextCard(riderId);
         if (next == null) return null;
         if (!cardData.markDrawn(riderId, next)) return null;
-        // 抽卡不持久化，无需 markDirty
+        markDirty();
         return next;
     }
 
     public void resetDrawnCards(ResourceLocation riderId) {
         cardData.resetDrawn(riderId);
-        // drawn 不持久化
+        markDirty();
     }
 
     // ==================== 序列化 ====================

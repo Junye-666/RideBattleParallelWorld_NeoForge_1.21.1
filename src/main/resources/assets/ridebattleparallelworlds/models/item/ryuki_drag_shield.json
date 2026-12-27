@@ -1,0 +1,51 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "ridebattleparallelworlds:item/mirror/item/ryuki_drag_shield"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [ 90, 90, 0 ],
+      "translation": [ 4, -1, 8 ],
+      "scale": [ 1, 1, 1 ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [ 90, 90, 0 ],
+      "translation": [ 4, -1, 8 ],
+      "scale": [ 1, 1, 1 ]
+    },
+    "firstperson_righthand": {
+      "rotation": [ 0, 180, 5 ],
+      "translation": [ 0, 0, 0 ],
+      "scale": [ 1, 1, 1 ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [ 0, 180, 5 ],
+      "translation": [ 0, 0, 0 ],
+      "scale": [ 1, 1, 1 ]
+    },
+    "gui": {
+      "rotation": [ 15, -25, -5 ],
+      "translation": [ 0, 0, 0 ],
+      "scale": [ 0.75, 0.75, 0.75 ]
+    },
+    "fixed": {
+      "rotation": [ 0, 180, 0 ],
+      "translation": [ -4.5, 4.5, -5],
+      "scale":[ 0.55, 0.55, 0.55]
+    },
+    "ground": {
+      "rotation": [ 0, 0, 0 ],
+      "translation": [ 2, 4, 2],
+      "scale":[ 0.25, 0.25, 0.25]
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "blocking": 1
+      },
+      "model": "ridebattleparallelworlds:item/ryuki_drag_shield_blocking"
+    }
+  ]
+}

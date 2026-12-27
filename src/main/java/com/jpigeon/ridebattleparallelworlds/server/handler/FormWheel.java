@@ -3,6 +3,7 @@ package com.jpigeon.ridebattleparallelworlds.server.handler;
 import com.jpigeon.ridebattlelib.common.api.RideBattleAPI;
 import com.jpigeon.ridebattlelib.common.config.FormConfig;
 import com.jpigeon.ridebattlelib.common.config.RiderConfig;
+import com.jpigeon.ridebattlelib.server.event.ItemInsertionEvent;
 import com.jpigeon.ridebattlelib.server.event.ReturnItemsEvent;
 import com.jpigeon.ridebattlelib.server.event.SlotExtractionEvent;
 import com.jpigeon.ridebattleparallelworlds.Config;
@@ -25,6 +26,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
@@ -34,9 +36,45 @@ import java.util.UUID;
 
 public class FormWheel {
     private static final Map<UUID, ResourceLocation> PENDING_FORMS = new HashMap<>();
+    private static final Map<UUID, ResourceLocation> SELECTED_FORMS = new HashMap<>();
 
     private static boolean isWheelRider(ResourceLocation riderId) {
         return RiderIds.KUUGA_ID.equals(riderId) || RiderIds.AGITO_ID.equals(riderId);
+    }
+
+    /**
+     * 轮盘选择以驱动器核心槽为准，而不是已应用到玩家身上的会话形态。
+     * 这样玩家可以连续选择多个目标，之后再按 G 应用最终选择。
+     */
+    @Nullable
+    private static ResourceLocation getSelectedForm(Player player, RiderConfig config) {
+        ResourceLocation riderId = config.getRiderId();
+        if (!isWheelRider(riderId)) return null;
+
+        ResourceLocation coreSlotId = RiderIds.KUUGA_ID.equals(riderId)
+                ? KuugaConfig.ARCLE_CORE
+                : AgitoConfig.ALTER_RING_CORE;
+        ItemStack coreStack = RideBattleAPI.getItemForSlot(player, coreSlotId);
+
+        if (!coreStack.isEmpty()) {
+            ResourceLocation formId = ItemFormRegistry.getFormForItem(coreStack.getItem());
+            if (formId != null) return formId;
+        }
+
+        // Kuuga Growing Form 由空核心槽表示。
+        if (RiderIds.KUUGA_ID.equals(riderId)
+                && config.includesFormId(KuugaConfig.GROWING_ID)) {
+            return KuugaConfig.GROWING_ID;
+        }
+
+        FormConfig activeForm = config.getActiveFormConfig(player);
+        return activeForm != null ? activeForm.getFormId() : null;
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        PENDING_FORMS.remove(event.getEntity().getUUID());
+        SELECTED_FORMS.remove(event.getEntity().getUUID());
     }
 
     /**
@@ -58,12 +96,33 @@ public class FormWheel {
             return;
         }
 
-        FormConfig currentForm = config.getActiveFormConfig(player);
+        ResourceLocation currentForm = SELECTED_FORMS.get(uuid);
+        if (currentForm == null) {
+            currentForm = getSelectedForm(player, config);
+        }
 
         if (currentForm != null) {
-            PENDING_FORMS.put(uuid, currentForm.getFormId());
+            PENDING_FORMS.put(uuid, currentForm);
+            SELECTED_FORMS.put(uuid, currentForm);
         } else {
             PENDING_FORMS.remove(uuid);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onInsert(ItemInsertionEvent.Post event) {
+        ResourceLocation slotId = event.getSlotId();
+        if (!slotId.equals(KuugaConfig.ARCLE_CORE)
+                && !slotId.equals(AgitoConfig.ALTER_RING_CORE)) {
+            return;
+        }
+
+        ResourceLocation riderId = event.getConfig().getRiderId();
+        if (!isWheelRider(riderId)) return;
+
+        ResourceLocation formId = ItemFormRegistry.getFormForItem(event.getStack().getItem());
+        if (formId != null) {
+            SELECTED_FORMS.put(event.getPlayer().getUUID(), formId);
         }
     }
 
@@ -77,22 +136,29 @@ public class FormWheel {
         }
 
         Player player = event.getPlayer();
-        if (player == null) return;
+        if (player != null && isWheelRider(event.getConfig().getRiderId())) {
+            // 必须在 setAir() 之前读取核心槽当前物品。
+            ItemStack currentStack = RideBattleAPI.getItemForSlot(player, slotId);
 
-        // 必须在 setAir() 之前读取核心槽当前物品。
-        ItemStack currentStack = RideBattleAPI.getItemForSlot(player, slotId);
+            if (!currentStack.isEmpty()) {
+                ResourceLocation currentForm =
+                        ItemFormRegistry.getFormForItem(currentStack.getItem());
 
-        if (!currentStack.isEmpty()) {
-            ResourceLocation currentForm =
-                    ItemFormRegistry.getFormForItem(currentStack.getItem());
+                // Pre 阶段缓存优先；只有缺失时才从核心物品补回。
+                if (currentForm != null) {
+                    PENDING_FORMS.putIfAbsent(player.getUUID(), currentForm);
+                }
+            }
 
-            // 不覆盖 Pre 阶段记录的有效形态。
-            if (currentForm != null) {
-                PENDING_FORMS.put(player.getUUID(), currentForm);
+            if (RiderIds.KUUGA_ID.equals(event.getConfig().getRiderId())
+                    && event.getConfig().includesFormId(KuugaConfig.GROWING_ID)) {
+                SELECTED_FORMS.put(player.getUUID(), KuugaConfig.GROWING_ID);
+            } else {
+                SELECTED_FORMS.remove(player.getUUID());
             }
         }
 
-        // 轮盘切换时不返还核心物品给玩家。
+        // Arcle / AlterRing 核心物品取出后永远销毁为 Air，不返还给玩家。
         event.setAir();
     }
 
@@ -113,14 +179,12 @@ public class FormWheel {
             return;
         }
 
-        // 兜底：初生形态的核心槽为空，
-        // 返还完成后重新匹配仍能得到 Growing Form。
+        // 正常由 Pre 阶段缓存；若未缓存则从当前目标槽位回退匹配。
         if (currentForm == null) {
-            FormConfig matchedForm = config.getActiveFormConfig(player);
-
-            if (matchedForm != null) {
-                currentForm = matchedForm.getFormId();
-            }
+            currentForm = SELECTED_FORMS.get(player.getUUID());
+        }
+        if (currentForm == null) {
+            currentForm = getSelectedForm(player, config);
         }
 
         handleRotateInternal(player, currentForm, config);
@@ -150,10 +214,9 @@ public class FormWheel {
                 : AgitoConfig.ALTER_RING_CORE;
 
 
-        // 使用 RiderConfig 中的注册顺序，
-        List<ResourceLocation> unlockedForms = config.getForms()
-                .keySet()
-                .stream()
+        // 使用 RiderConfig 中的注册顺序；附件数据只决定每个形态是否解锁。
+        List<ResourceLocation> registeredForms = List.copyOf(config.getForms().keySet());
+        List<ResourceLocation> unlockedForms = registeredForms.stream()
                 .filter(formId ->
                         ParallelWorldsApi.isFormUnlocked(
                                 player,
@@ -174,23 +237,19 @@ public class FormWheel {
             return;
         }
 
-        int currentIdx = currentForm == null
-                ? -1
-                : unlockedForms.indexOf(currentForm);
+        int nextIndex = findNextUnlockedIndex(registeredForms, unlockedForms, currentForm);
 
-        if (currentForm != null && currentIdx == -1) {
+        if (currentForm != null && !registeredForms.contains(currentForm)) {
             if (Config.debug()) {
                 RideBattleParallelWorlds.LOGGER.warn(
-                        "FormWheel: 当前形态不在解锁列表中。player={}, rider={}, current={}, unlocked={}",
+                        "FormWheel: 当前形态不在注册列表中。player={}, rider={}, current={}, registered={}",
                         player.getName().getString(),
                         riderId,
                         currentForm,
-                        unlockedForms
+                        registeredForms
                 );
             }
         }
-
-        int nextIndex = (currentIdx + 1) % unlockedForms.size();
 
         ResourceLocation newId = unlockedForms.get(nextIndex);
 
@@ -219,13 +278,43 @@ public class FormWheel {
             return;
         }
 
-        // 只有插入成功后才显示新形态。
+        SELECTED_FORMS.put(player.getUUID(), newId);
+
+        // 这里只更新目标形态；玩家按 G 后由 RideBattleLib 应用切换。
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.displayClientMessage(
                     getDisplayName(newId),
                     true
             );
         }
+    }
+
+    private static int findNextUnlockedIndex(
+            List<ResourceLocation> registeredForms,
+            List<ResourceLocation> unlockedForms,
+            @Nullable ResourceLocation currentForm
+    ) {
+        int currentUnlockedIndex = currentForm == null
+                ? -1
+                : unlockedForms.indexOf(currentForm);
+        if (currentUnlockedIndex >= 0) {
+            return (currentUnlockedIndex + 1) % unlockedForms.size();
+        }
+
+        int currentRegisteredIndex = currentForm == null
+                ? -1
+                : registeredForms.indexOf(currentForm);
+        for (int offset = 1; offset <= registeredForms.size(); offset++) {
+            int formIndex = (currentRegisteredIndex + offset + registeredForms.size())
+                    % registeredForms.size();
+            int unlockedIndex = unlockedForms.indexOf(registeredForms.get(formIndex));
+            if (unlockedIndex >= 0) {
+                return unlockedIndex;
+            }
+        }
+
+        // Caller has already checked that at least one form is unlocked.
+        return 0;
     }
 
     /**

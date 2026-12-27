@@ -60,6 +60,7 @@ public class PWCreativeTabs {
                         output.accept(ModItems.Ryuki.V_BUCKLE);
                         output.accept(ModItems.Ryuki.BLANK_DECK);
                         output.accept(ModItems.Ryuki.RYUKI_DECK);
+                        output.accept(ModItems.Ryuki.SMALL_MIRROR);
                     })
                     .build());
 

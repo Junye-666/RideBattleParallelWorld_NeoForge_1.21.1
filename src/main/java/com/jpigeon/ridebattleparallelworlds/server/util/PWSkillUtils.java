@@ -277,14 +277,6 @@ public class PWSkillUtils {
         addEffect(player, MobEffects.DAMAGE_RESISTANCE, duration, 4);
     }
 
-    public static void addSaturation(Player player, int duration) {
-        addEffect(player, MobEffects.SATURATION, duration, 3);
-    }
-
-    public static void addRegeneration(Player player, int duration) {
-        addEffect(player, MobEffects.REGENERATION, duration, 5);
-    }
-
     public static void addEffect(Player player, Holder<MobEffect> effect, int duration, int level) {
         player.addEffect(new MobEffectInstance(effect, duration, level, true, false));
     }

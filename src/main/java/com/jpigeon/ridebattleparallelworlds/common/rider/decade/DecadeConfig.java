@@ -10,6 +10,7 @@ import com.jpigeon.ridebattleparallelworlds.common.rider.RiderIds;
 import com.jpigeon.ridebattleparallelworlds.common.rider.agito.AgitoConfig;
 import com.jpigeon.ridebattleparallelworlds.common.rider.faiz.FaizConfig;
 import com.jpigeon.ridebattleparallelworlds.common.rider.kuuga.KuugaConfig;
+import com.jpigeon.ridebattleparallelworlds.common.rider.ryuki.MirrorConfig;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffects;
@@ -107,9 +108,14 @@ public class DecadeConfig {
             .setTriggerType(TriggerType.AUTO)
             .addGrantedItem(Agito.SHINING_CALIBUR.get());
 
+    public static final FormConfig DECADE_RYUKI_BASE = MirrorConfig.RYUKI_BASE.copyWithoutItemsAndSkills(ride(MirrorConfig.RYUKI_BASE_ID))
+            .addRequiredItem(DECA_CARD, KAMEN_RIDE_RYUKI.get())
+            .setShouldPause(false)
+            .setTriggerType(TriggerType.AUTO);
+
     public static final FormConfig DECADE_FAIZ_BASE = FaizConfig.FAIZ_BASE_FORM.copyWithoutItemsAndSkills(ride(FaizConfig.FAIZ_BASE_ID))
             .addRequiredItem(DECA_CARD, KAMEN_RIDE_FAIZ.get())
-            .setShouldPause(true)
+            .setShouldPause(false)
             .setTriggerType(TriggerType.AUTO);
 
     public static final RiderConfig DECADE = RiderBuilder.create(RiderIds.DECADE_ID)
@@ -132,6 +138,8 @@ public class DecadeConfig {
             .form(DECADE_AGITO_STORM)
             .form(DECADE_AGITO_BURNING)
             .form(DECADE_AGITO_SHINING)
+
+            .form(DECADE_RYUKI_BASE)
 
             .form(DECADE_FAIZ_BASE)
 

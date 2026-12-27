@@ -1,5 +1,6 @@
 {
   "item.ridebattleparallelworlds.rider_ingot": "Rider Ingot",
+
   "item.ridebattleparallelworlds.kuuga_mighty_element": "Mighty Element",
   "item.ridebattleparallelworlds.kuuga_dragon_element": "Dragon Element",
   "item.ridebattleparallelworlds.kuuga_pegasus_element": "Pegasus Element",
@@ -11,31 +12,12 @@
   "item.ridebattleparallelworlds.kuuga_amazing_mighty_element": "Amazing Mighty Element",
   "item.ridebattleparallelworlds.kuuga_ultimate_element": "Ultimate Element",
 
-  "item.ridebattleparallelworlds.agito_ground_element": "Ground Element",
-  "item.ridebattleparallelworlds.agito_flame_element": "Flame Element",
-  "item.ridebattleparallelworlds.agito_storm_element": "Storm Element",
-  "item.ridebattleparallelworlds.agito_burning_element": "Burning Element",
-
-  "item.ridebattleparallelworlds.mirror_blank_deck": "Blank Card Deck",
-  "item.ridebattleparallelworlds.mirror_ryuki_deck": "Ryuki Card Deck",
-  "item.ridebattleparallelworlds.mirror_v-buckle": "V Buckle",
-  "card.ridebattleparallelworlds.advent": "Advent",
-  "card.ridebattleparallelworlds.sword_vent": "Sword Vent",
-  "card.ridebattleparallelworlds.strike_vent": "Strike Vent",
-  "card.ridebattleparallelworlds.guard_vent": "Guard Vent",
-  "card.ridebattleparallelworlds.final_vent": "Final Vent",
-
-  "item.ridebattleparallelworlds.decade_worlds_fragment": "Worlds Fragment",
-  "item.ridebattleparallelworlds.decade_blank_card": "Blank Ride Card",
-  "item.ridebattleparallelworlds.decade_kamen_ride_decade_card": "Kamen Ride: Decade",
-  "item.ridebattleparallelworlds.decade_kamen_ride_kuuga_card": "Kamen Ride: Kuuga",
-  "item.ridebattleparallelworlds.decade_form_ride_kuuga_dragon_card": "Form Ride: Kuuga Dragon",
-  "item.ridebattleparallelworlds.decade_form_ride_kuuga_pegasus_card": "Form Ride: Kuuga Pegasus",
-  "item.ridebattleparallelworlds.decade_form_ride_kuuga_titan_card": "Form Ride: Kuuga Titan",
-  "item.ridebattleparallelworlds.decade_kamen_ride_agito_card": "Kamen Ride: Agito",
-  "item.ridebattleparallelworlds.decade_form_ride_agito_flame_card": "Form Ride: Agito Flame",
-  "item.ridebattleparallelworlds.decade_form_ride_agito_storm_card": "Form Ride: Agito Storm",
-  "item.ridebattleparallelworlds.decade_form_ride_agito_burning_card": "Form Ride: Agito Burning",
+  "item.ridebattleparallelworlds.kuuga_dragon_rod": "Dragon Rod",
+  "item.ridebattleparallelworlds.kuuga_titan_sword": "Titan Sword",
+  "item.ridebattleparallelworlds.kuuga_pegasus_bowgun": "Pegasus Bowgun",
+  "item.ridebattleparallelworlds.kuuga_rising_dragon_rod": "Rising Dragon Rod",
+  "item.ridebattleparallelworlds.kuuga_rising_pegasus_bowgun": "Rising Pegasus Bowgun",
+  "item.ridebattleparallelworlds.kuuga_rising_titan_sword": "Rising Titan Sword",
 
   "item.ridebattleparallelworlds.kuuga_arcle": "Arcle",
   "armor.ridebattleparallelworlds.kuuga.growing": "Kuuga Growing",
@@ -50,6 +32,16 @@
   "armor.ridebattleparallelworlds.kuuga.amazing_mighty": "Kuuga Amazing Mighty",
   "armor.ridebattleparallelworlds.kuuga.ultimate": "Kuuga Ultimate",
 
+  "item.ridebattleparallelworlds.agito_ground_element": "Ground Element",
+  "item.ridebattleparallelworlds.agito_flame_element": "Flame Element",
+  "item.ridebattleparallelworlds.agito_storm_element": "Storm Element",
+  "item.ridebattleparallelworlds.agito_trinity_element": "Trinity Element",
+  "item.ridebattleparallelworlds.agito_burning_element": "Burning Element",
+
+  "item.ridebattleparallelworlds.agito_flame_saber": "Flame Saber",
+  "item.ridebattleparallelworlds.agito_storm_halberd": "Storm Halberd",
+  "item.ridebattleparallelworlds.agito_shining_calibur": "Shining Calibur",
+
   "item.ridebattleparallelworlds.agito_alter_ring": "Alter Ring",
   "item.ridebattleparallelworlds.agito_ground_helmet": "AgitΩ Ground",
   "item.ridebattleparallelworlds.agito_ground_chestplate": "AgitΩ Ground",
@@ -59,24 +51,43 @@
   "armor.ridebattleparallelworlds.agito.burning_helmet": "AgitΩ Burning",
   "armor.ridebattleparallelworlds.agito.shining_helmet": "AgitΩ Shining",
 
+  "item.ridebattleparallelworlds.mirror_fragment": "Mirror Fragment",
+  "item.ridebattleparallelworlds.small_mirror": "Small Mirror",
+  "item.ridebattleparallelworlds.mirror_blank_deck": "Blank Card Deck",
+  "item.ridebattleparallelworlds.mirror_ryuki_deck": "Ryuki Card Deck",
+  "card.ridebattleparallelworlds.advent": "Advent",
+  "card.ridebattleparallelworlds.sword_vent": "Sword Vent",
+  "card.ridebattleparallelworlds.strike_vent": "Strike Vent",
+  "card.ridebattleparallelworlds.guard_vent": "Guard Vent",
+  "card.ridebattleparallelworlds.final_vent": "Final Vent",
+
+  "item.ridebattleparallelworlds.ryuki_drag_saber": "Drag Saber",
+  "item.ridebattleparallelworlds.ryuki_drag_shield": "Drag Shield",
+  "item.ridebattleparallelworlds.ryuki_drag_claw": "Drag Claw",
+
+  "item.ridebattleparallelworlds.mirror_v-buckle": "V Buckle",
   "armor.ridebattleparallelworlds.mirror.ryuki": "Ryuki",
 
   "armor.ridebattleparallelworlds.faiz.base": "Faiz",
+
+  "item.ridebattleparallelworlds.decade_worlds_fragment": "Worlds Fragment",
+  "item.ridebattleparallelworlds.decade_blank_card": "Blank Ride Card",
+  "item.ridebattleparallelworlds.decade_kamen_ride_decade_card": "Kamen Ride: Decade",
+  "item.ridebattleparallelworlds.decade_kamen_ride_kuuga_card": "Kamen Ride: Kuuga",
+  "item.ridebattleparallelworlds.decade_form_ride_kuuga_dragon_card": "Form Ride: Kuuga Dragon",
+  "item.ridebattleparallelworlds.decade_form_ride_kuuga_pegasus_card": "Form Ride: Kuuga Pegasus",
+  "item.ridebattleparallelworlds.decade_form_ride_kuuga_titan_card": "Form Ride: Kuuga Titan",
+  "item.ridebattleparallelworlds.decade_kamen_ride_agito_card": "Kamen Ride: Agito",
+  "item.ridebattleparallelworlds.decade_form_ride_agito_flame_card": "Form Ride: Agito Flame",
+  "item.ridebattleparallelworlds.decade_form_ride_agito_storm_card": "Form Ride: Agito Storm",
+  "item.ridebattleparallelworlds.decade_form_ride_agito_burning_card": "Form Ride: Agito Burning",
+  "item.ridebattleparallelworlds.decade_kamen_ride_ryuki_card": "Kamen Ride: Ryuki",
+  "item.ridebattleparallelworlds.decade_kamen_ride_faiz_card": "Kamen Ride: Faiz",
 
   "item.ridebattleparallelworlds.decade_deca_driver": "Deca Driver",
   "armor.ridebattleparallelworlds.decade_base": "Decade",
 
   "armor.ridebattleparallelworlds.shocker.combatman": "Shocker Combatman",
-
-  "item.ridebattleparallelworlds.kuuga_dragon_rod": "Dragon Rod",
-  "item.ridebattleparallelworlds.kuuga_titan_sword": "Titan Sword",
-  "item.ridebattleparallelworlds.kuuga_pegasus_bowgun": "Pegasus Bowgun",
-  "item.ridebattleparallelworlds.kuuga_rising_dragon_rod": "Rising Dragon Rod",
-  "item.ridebattleparallelworlds.kuuga_rising_pegasus_bowgun": "Rising Pegasus Bowgun",
-  "item.ridebattleparallelworlds.kuuga_rising_titan_sword": "Rising Titan Sword",
-  "item.ridebattleparallelworlds.agito_flame_saber": "Flame Saber",
-  "item.ridebattleparallelworlds.agito_storm_halberd": "Storm Halberd",
-  "item.ridebattleparallelworlds.agito_shining_calibur": "Shining Calibur",
 
   "form.ridebattleparallelworlds.growing_form": "Growing Form",
   "form.ridebattleparallelworlds.mighty_form": "Mighty Form",
@@ -133,6 +144,7 @@
   "tooltip.alterRing.description": "For the mankind, for AgitΩ",
   "tooltip.v-buckle.description": "Sa, Tatakae!",
   "tooltip.decaDriver.description": "Just a passing-by Kamen Rider~",
+  "tooltip.mirrorDeck.hint": "X when henshined to draw card",
   "tooltip.mirrorDeck.tutorial": "Shift + Right Click to configure deck",
   "tooltip.ventCard.owner": "Original Owner: ",
 
@@ -140,7 +152,6 @@
 
   "message.ridebattleparallelworlds.deck_empty": "You ran out of cards!",
   "message.riderGreet.login": "Welcome to the ParallelWorlds' beta version!",
-  "message.riderHint.login": "use /ridebattleparallelworlds \"riderName\" unlockForm \"formName\" to unlock specific rider Forms!",
-  "message.fromHint.login": "\"riderName\" only in lowercases like: kuuga, \"formName\" with the format \"official form name + _form\" such as: mighty_form",
+  "message.riderHint.login": "Command format: /ridebattleparallelworlds unlockForm <rider ID> <form ID>",
   "message.ridebattleparallelworlds.mirror_too_deep": "Your Mirror is below the restricted height! Change it trough Config if you wish"
 }

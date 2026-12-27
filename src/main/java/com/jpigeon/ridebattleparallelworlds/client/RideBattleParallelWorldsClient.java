@@ -2,7 +2,10 @@ package com.jpigeon.ridebattleparallelworlds.client;
 
 import com.jpigeon.ridebattleparallelworlds.RideBattleParallelWorlds;
 import com.jpigeon.ridebattleparallelworlds.client.render.RenderHandler;
+import com.jpigeon.ridebattleparallelworlds.common.registry.ModItems;
 import com.jpigeon.ridebattleparallelworlds.common.registry.util.RegistryUtils;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
@@ -24,5 +27,18 @@ public class RideBattleParallelWorldsClient {
     @SubscribeEvent
     static void onClientSetup(FMLClientSetupEvent event) {
         RegistryUtils.registerClientMaps();
+
+        event.enqueueWork(() ->
+                ItemProperties.register(
+                        ModItems.Ryuki.RYUKI_DRAG_SHIELD.get(),
+                        ResourceLocation.withDefaultNamespace("blocking"),
+                        (stack, level, entity, seed) ->
+                                entity != null
+                                        && entity.isUsingItem()
+                                        && entity.getUseItem() == stack
+                                        ? 1
+                                        : 0
+                )
+        );
     }
 }

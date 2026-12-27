@@ -14,7 +14,6 @@ import com.jpigeon.ridebattleparallelworlds.common.rider.agito.AgitoConfig;
 import com.jpigeon.ridebattleparallelworlds.common.rider.agito.armor.AlterRingItem;
 import com.jpigeon.ridebattleparallelworlds.common.rider.agito.item.ShiningCaliburItem;
 import com.jpigeon.ridebattleparallelworlds.server.util.AbilitiesUtils;
-import com.jpigeon.ridebattleparallelworlds.server.util.PWSkillUtils;
 import com.jpigeon.rideevolutionlib.compat.geckoLib.GeoAnimationApi;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -64,9 +63,6 @@ public class AgitoServerHandler implements IRiderServerHandler {
         Player player = event.getPlayer();
 
         applyAlterRingState(player, event.getFormId());
-
-        PWSkillUtils.addSaturation(player, 40);
-        PWSkillUtils.addRegeneration(player, 20);
     }
 
     @Override

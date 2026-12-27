@@ -30,7 +30,6 @@ import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -49,7 +48,7 @@ public final class KuugaServerHandler implements IRiderServerHandler {
     }
 
     @Override
-    public void onInsert(ItemInsertionEvent.@NotNull Post event) {
+    public void onInsert(ItemInsertionEvent.Post event) {
         ResourceLocation slotId = event.getSlotId();
         Player player = event.getPlayer();
         ItemStack stack = event.getStack();
@@ -62,7 +61,7 @@ public final class KuugaServerHandler implements IRiderServerHandler {
     }
 
     @Override
-    public void onHenshinPre(HenshinEvent.@NotNull Pre event) {
+    public void onHenshinPre(HenshinEvent.Pre event) {
         Player player = event.getPlayer();
         ItemStack legs = player.getItemBySlot(EquipmentSlot.LEGS);
         RideBattleParallelWorlds.LOGGER.debug("KUUGA");
@@ -84,17 +83,14 @@ public final class KuugaServerHandler implements IRiderServerHandler {
     }
 
     @Override
-    public void onHenshinPost(HenshinEvent.@NotNull Post event) {
+    public void onHenshinPost(HenshinEvent.Post event) {
         Player player = event.getPlayer();
 
         applyArcleFormState(player, event.getFormId());
-
-        PWSkillUtils.addSaturation(player, 40);
-        PWSkillUtils.addRegeneration(player, 20);
     }
 
     @Override
-    public void onSwitchPre(FormSwitchEvent.@NotNull Pre event) {
+    public void onSwitchPre(FormSwitchEvent.Pre event) {
         Player player = event.getPlayer();
         ResourceLocation formId = event.getNewFormId();
 
@@ -109,7 +105,7 @@ public final class KuugaServerHandler implements IRiderServerHandler {
     }
 
     @Override
-    public void onSwitchPost(FormSwitchEvent.@NotNull Post event) {
+    public void onSwitchPost(FormSwitchEvent.Post event) {
         Player player = event.getPlayer();
         ResourceLocation oldFormId = event.getOldFormId();
         ResourceLocation newFormId = event.getNewFormId();
@@ -128,7 +124,7 @@ public final class KuugaServerHandler implements IRiderServerHandler {
     }
 
     @Override
-    public void onUnhenshinPost(UnhenshinEvent.@NotNull Post event) {
+    public void onUnhenshinPost(UnhenshinEvent.Post event) {
         Player player = event.getPlayer();
 
         setArcleState(player, "shrink");
@@ -276,7 +272,7 @@ public final class KuugaServerHandler implements IRiderServerHandler {
 
     /**
      * 首次访问发生在 {@code FMLCommonSetupEvent} 之后（玩家变身 / 右键物品时）
-     * </p>
+     * <p>
      * 那时 {@code KuugaConfig.init()} 已完成，registry 已绑定。
      */
     private static final class Tables {

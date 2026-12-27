@@ -11,8 +11,8 @@ import java.util.*;
 /**
  * 玩家卡牌数据。
  * <p>
- * 只持久化 {@code cardOrders}（每个骑士一张顺序表）；
- * {@code drawnCards} 是变身期间的运行时状态，解除变身 / 重登时清空。
+ * 持久化 {@code cardOrders}（每个骑士一张顺序表）和 {@code drawnCards}（当前变身已抽卡记录）。
+ * 已抽卡记录在解除变身时清空，但退出重进不能重置抽卡进度。
  */
 public class CardData {
 
@@ -24,9 +24,12 @@ public class CardData {
         this.drawnCards = new HashMap<>();
     }
 
-    public CardData(Map<ResourceLocation, List<ResourceLocation>> orders) {
+    public CardData(Map<ResourceLocation, List<ResourceLocation>> orders,
+                    Map<ResourceLocation, List<ResourceLocation>> drawn) {
         this.cardOrders = new HashMap<>(orders);
         this.drawnCards = new HashMap<>();
+        drawn.forEach((riderId, cards) ->
+                this.drawnCards.put(riderId, new HashSet<>(cards)));
     }
 
     // ---------- 顺序 ----------
@@ -103,13 +106,13 @@ public class CardData {
 
     // ---------- 复制 ----------
 
-    /**
-     * 用于玩家克隆 / 数据同步：复制持久部分，drawn 保持清空。
-     */
+    /** 用于玩家克隆 / 数据同步：复制卡组顺序与当前已抽卡记录。 */
     public void copyFrom(CardData other) {
         this.cardOrders.clear();
         this.cardOrders.putAll(other.cardOrders);
         this.drawnCards.clear();
+        other.drawnCards.forEach((riderId, cards) ->
+                this.drawnCards.put(riderId, new HashSet<>(cards)));
     }
 
     // ---------- 序列化 ----------
@@ -118,13 +121,22 @@ public class CardData {
         return Collections.unmodifiableMap(cardOrders);
     }
 
+    private Map<ResourceLocation, List<ResourceLocation>> getSerializedDrawn() {
+        Map<ResourceLocation, List<ResourceLocation>> serialized = new HashMap<>();
+        drawnCards.forEach((riderId, cards) ->
+                serialized.put(riderId, new ArrayList<>(cards)));
+        return serialized;
+    }
+
+    private static final Codec<Map<ResourceLocation, List<ResourceLocation>>> RESOURCE_LIST_MAP_CODEC =
+            Codec.unboundedMap(ResourceLocation.CODEC, ResourceLocation.CODEC.listOf());
+
     public static final Codec<CardData> CODEC = RecordCodecBuilder.create(inst ->
             inst.group(
-                    Codec.unboundedMap(
-                                    ResourceLocation.CODEC,
-                                    ResourceLocation.CODEC.listOf()
-                            ).optionalFieldOf("cardOrders", Map.of())
-                            .forGetter(CardData::getAllOrders)
+                    RESOURCE_LIST_MAP_CODEC.optionalFieldOf("cardOrders", Map.of())
+                            .forGetter(CardData::getAllOrders),
+                    RESOURCE_LIST_MAP_CODEC.optionalFieldOf("drawnCards", Map.of())
+                            .forGetter(CardData::getSerializedDrawn)
             ).apply(inst, CardData::new)
     );
 }

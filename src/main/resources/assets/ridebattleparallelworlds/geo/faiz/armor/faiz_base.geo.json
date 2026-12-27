@@ -4910,7 +4910,7 @@
 				{
 					"name": "armorRightBoot",
 					"parent": "bipedRightLeg",
-					"pivot": [-2, 23, 0],
+					"pivot": [-2, 12, 0],
 					"cubes": [
 						{
 							"origin": [-4, 0, -2],

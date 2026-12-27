@@ -10,11 +10,10 @@ import com.jpigeon.ridebattlelib.server.event.SlotExtractionEvent;
 import com.jpigeon.ridebattleparallelworlds.common.registry.ModEntities;
 import com.jpigeon.ridebattleparallelworlds.common.registry.ModSounds;
 import com.jpigeon.ridebattleparallelworlds.common.rider.RiderIds;
-import com.jpigeon.ridebattleparallelworlds.common.rider.decade.armor.DecaDriverItem;
 import com.jpigeon.ridebattleparallelworlds.common.rider.decade.DecadeConfig;
+import com.jpigeon.ridebattleparallelworlds.common.rider.decade.armor.DecaDriverItem;
 import com.jpigeon.ridebattleparallelworlds.common.rider.decade.entity.DecadeHenshinEffect;
 import com.jpigeon.ridebattleparallelworlds.server.util.ModTags;
-import com.jpigeon.ridebattleparallelworlds.server.util.PWSkillUtils;
 import com.jpigeon.rideevolutionlib.compat.geckoLib.GeoAnimationApi;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -48,14 +47,6 @@ public class DecadeServerHandler implements IRiderServerHandler {
     }
 
     @Override
-    public void onHenshinPost(HenshinEvent.Post event) {
-        Player player = event.getPlayer();
-
-        PWSkillUtils.addSaturation(player, 40);
-        PWSkillUtils.addRegeneration(player, 20);
-    }
-
-    @Override
     public void onSwitchPre(FormSwitchEvent.Pre event) {
         Player player = event.getPlayer();
         ResourceLocation formId = event.getNewFormId();
@@ -72,7 +63,7 @@ public class DecadeServerHandler implements IRiderServerHandler {
             playDecaDriverTransition(player, "closed", "close");
         }
 
-        // 以下保留原本的音效逻辑
+        // 驾驭音效
         playSound(player, ModSounds.DECADE_INSERT.get());
 
         if (isValidItem(stack, ModTags.Items.KAMEN_RIDE_CARDS)) {
@@ -205,6 +196,7 @@ public class DecadeServerHandler implements IRiderServerHandler {
 
     /**
      * 玩家登录或重新装备驱动器时恢复正确的持续状态。
+     * <p>
      * 恢复状态时不播放开合动画。
      */
     private static void restoreDecaDriverState(Player player) {

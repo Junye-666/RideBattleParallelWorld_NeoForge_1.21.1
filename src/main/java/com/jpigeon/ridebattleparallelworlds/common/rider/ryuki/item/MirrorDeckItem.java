@@ -47,7 +47,9 @@ public class MirrorDeckItem extends Item {
         this.formIdSupplier = formIdSupplier;
     }
 
-    /** 该卡盒对应的卡池 key；空卡盒返回 null。 */
+    /**
+     * 该卡盒对应的卡池 key；空卡盒返回 null。
+     */
     public @Nullable ResourceLocation getFormId() {
         return formIdSupplier.get();
     }
@@ -74,8 +76,10 @@ public class MirrorDeckItem extends Item {
         }
         if (!RideBattleAPI.isTransformed(player)) {
             if (!MirrorConstants.isMirror(player.level())) {
-                if (!isFacingMirrorBlock(player)) {
-                    return InteractionResultHolder.pass(deck);
+                if (!isHoldingSmallMirror(player)) {
+                    if (!isFacingMirrorBlock(player)) {
+                        return InteractionResultHolder.pass(deck);
+                    }
                 }
             }
         }
@@ -105,11 +109,17 @@ public class MirrorDeckItem extends Item {
                 .is(ModTags.Blocks.REFLECTIVE_BLOCKS);
     }
 
+    private static boolean isHoldingSmallMirror(Player player) {
+        return player.getMainHandItem().is(ModItems.Ryuki.SMALL_MIRROR.get());
+    }
+
     @Override
     public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull List<Component> tooltip, @NotNull TooltipFlag tooltipFlag) {
         super.appendHoverText(stack, context, tooltip, tooltipFlag);
         if (Screen.hasShiftDown()) {
             tooltip.add(Component.translatable("tooltip.mirrorDeck.tutorial"));
+        } else {
+            tooltip.add(Component.translatable("tooltip.mirrorDeck.hint"));
         }
     }
 }
